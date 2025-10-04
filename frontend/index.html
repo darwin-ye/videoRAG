@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video RAG - Video Search System</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎥 Video RAG System</h1>
+            <p>Upload, transcribe, and search your videos with AI</p>
+        </header>
+
+        <!-- Step 1: Upload Video -->
+        <section class="card" id="upload-section">
+            <h2>Step 1: Upload Video</h2>
+            <div class="upload-area" id="upload-area">
+                <svg width="64" height="64" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M7 18a4.6 4.4 0 0 1 0 -9a5 4.5 0 0 1 11 2h1a3.5 3.5 0 0 1 0 7h-1"></path>
+                    <path d="M9 15l3 -3l3 3"></path>
+                    <path d="M12 12l0 9"></path>
+                </svg>
+                <p>Drag and drop video file here or click to browse</p>
+                <input type="file" id="video-input" accept="video/*" hidden>
+                <button class="btn btn-primary" onclick="document.getElementById('video-input').click()">
+                    Choose Video
+                </button>
+            </div>
+            <div id="upload-status" class="status-message"></div>
+            <div id="video-info" class="video-info hidden"></div>
+        </section>
+
+        <!-- Step 2: Transcribe -->
+        <section class="card" id="transcribe-section">
+            <h2>Step 2: Transcribe Video</h2>
+            <button class="btn btn-primary" id="transcribe-btn" disabled>
+                Start Transcription
+            </button>
+            <div id="transcribe-status" class="status-message"></div>
+            <div id="transcript-preview" class="transcript-preview hidden"></div>
+        </section>
+
+        <!-- Step 3: Video Player & Search -->
+        <section class="card" id="player-section" class="hidden">
+            <h2>Step 3: Search & Play</h2>
+
+            <!-- Video Player -->
+            <div class="video-container hidden" id="video-container">
+                <video id="video-player" controls>
+                    <source id="video-source" src="" type="video/mp4">
+                    Your browser does not support the video tag.
+                </video>
+            </div>
+
+            <!-- Search Interface -->
+            <div class="search-container">
+                <div class="search-box">
+                    <input
+                        type="text"
+                        id="search-input"
+                        placeholder="Enter your search query (e.g., 'find segments about travel')"
+                        disabled
+                    >
+                    <button class="btn btn-primary" id="search-btn" disabled>
+                        Search
+                    </button>
+                </div>
+                <div id="search-status" class="status-message"></div>
+            </div>
+
+            <!-- Search Results -->
+            <div id="results-container" class="results-container hidden">
+                <h3>Search Results</h3>
+                <div id="results-list"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
