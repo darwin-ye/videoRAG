@@ -1,0 +1,162 @@
+[
+ {
+  "video_id": "rag-optimization",
+  "start": 9.3,
+  "end": 29.0,
+  "question": "u01",
+  "returned_by": [
+   "claude-sonnet-5-6 B"
+  ],
+  "judgement": "part"
+ },
+ {
+  "video_id": "rag-production",
+  "start": 157.6,
+  "end": 162.7,
+  "question": "u01",
+  "returned_by": [
+   "claude-haiku-5-5 B"
+  ],
+  "judgement": "yes"
+ },
+ {
+  "video_id": "rag-fundamentals",
+  "start": 121.7,
+  "end": 127.5,
+  "question": "u01",
+  "returned_by": [
+   "claude-haiku-5-5 A"
+  ],
+  "judgement": "yes"
+ },
+ {
+  "video_id": "rag-fundamentals",
+  "start": 121.7,
+  "end": 229.7,
+  "question": "u01",
+  "returned_by": [
+   "claude-sonnet-5-6 A"
+  ],
+  "judgement": "yes"
+ },
+ {
+  "video_id": "rag-production",
+  "start": 157.6,
+  "end": 162.7,
+  "question": "u02",
+  "returned_by": [
+   "claude-haiku-5-5 B"
+  ],
+  "judgement": "part"
+ },
+ {
+  "video_id": "rag-fundamentals",
+  "start": 121.7,
+  "end": 244.1,
+  "question": "u02",
+  "returned_by": [
+   "claude-sonnet-5-6 A"
+  ],
+  "judgement": "yes"
+ },
+ {
+  "video_id": "rag-fundamentals",
+  "start": 121.7,
+  "end": 164.8,
+  "question": "u02",
+  "returned_by": [
+   "claude-sonnet-5-6 B"
+  ],
+  "judgement": "part"
+ },
+ {
+  "video_id": "rag-fundamentals",
+  "start": 152.9,
+  "end": 166.3,
+  "question": "u02",
+  "returned_by": [
+   "claude-haiku-5-5 A"
+  ],
+  "judgement": "part"
+ },
+ {
+  "video_id": "vector-databases",
+  "start": 609.5,
+  "end": 618.1,
+  "question": "u03",
+  "returned_by": [
+   "claude-haiku-5-5 B"
+  ],
+  "judgement": "part"
+ },
+ {
+  "video_id": "vector-databases",
+  "start": 614.1,
+  "end": 631.3,
+  "question": "u03",
+  "returned_by": [
+   "claude-haiku-5-5 A"
+  ],
+  "judgement": "yes"
+ },
+ {
+  "video_id": "vector-databases",
+  "start": 574.8,
+  "end": 637.8,
+  "question": "u03",
+  "returned_by": [
+   "claude-sonnet-5-6 B"
+  ],
+  "judgement": "yes"
+ },
+ {
+  "video_id": "vector-databases",
+  "start": 579.5,
+  "end": 637.8,
+  "question": "u03",
+  "returned_by": [
+   "claude-sonnet-5-6 A"
+  ],
+  "judgement": "yes"
+ },
+ {
+  "video_id": "vector-databases",
+  "start": 1148.7,
+  "end": 1187.9,
+  "question": "u04",
+  "returned_by": [
+   "claude-sonnet-5-6 B"
+  ],
+  "judgement": "no"
+ },
+ {
+  "video_id": "vector-databases",
+  "start": 1170.4,
+  "end": 1258.1,
+  "question": "u04",
+  "returned_by": [
+   "claude-sonnet-5-6 A"
+  ],
+  "judgement": "yes"
+ },
+ {
+  "video_id": "vector-databases",
+  "start": 1170.4,
+  "end": 1205.0,
+  "question": "u04",
+  "returned_by": [
+   "claude-haiku-5-5 A"
+  ],
+  "judgement": "yes"
+ },
+ {
+  "video_id": "vector-databases",
+  "start": 614.1,
+  "end": 618.1,
+  "question": "u04",
+  "returned_by": [
+   "claude-haiku-5-5 B"
+  ],
+  "judgement": "no"
+ }
+]

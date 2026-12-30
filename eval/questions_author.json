@@ -1,0 +1,6 @@
+[
+  {"id": "u01", "question": "What is RAG?", "original": "RAG是什么？"},
+  {"id": "u02", "question": "How does RAG work?", "original": "RAG是怎么work的？"},
+  {"id": "u03", "question": "What is a vector database?", "original": "什么是向量数据库？"},
+  {"id": "u04", "question": "What role does a vector database play in RAG?", "original": "向量数据库在RAG中扮演一个什么角色？"}
+]

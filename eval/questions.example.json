@@ -1,0 +1,12 @@
+[
+  {
+    "id": "q01",
+    "question": "A question in your own words, not copied from the transcript",
+    "answers": [{"video_id": "file-name-without-extension", "start": 312, "end": 340}]
+  },
+  {
+    "id": "q02",
+    "question": "A question that no video answers",
+    "answers": []
+  }
+]

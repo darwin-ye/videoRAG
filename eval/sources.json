@@ -1,0 +1,9 @@
+[
+  {"id": "rag-fundamentals", "youtube_id": "vSwK5sBpD2c", "title": "Fundamentals of Retrieval Augmented Generation", "speaker": "Catalin Hanga", "channel": "EuroPython Conference", "license": "CC BY"},
+  {"id": "rag-production", "youtube_id": "K-KhenQ3Scw", "title": "Prototype to Production for RAG applications", "speaker": "Isaac Chung", "channel": "Swiss Python Summit", "license": "CC BY"},
+  {"id": "rag-optimization", "youtube_id": "rqU2pPGK6jM", "title": "RAG Optimization: A Practical Overview for Improving Retrieval Augmented Generation", "speaker": null, "channel": "Snorkel AI", "license": "CC BY"},
+  {"id": "vector-databases", "youtube_id": "-N6ibiG1Fh0", "title": "Vector Databases in the Age of AI: Embracing RAG for Enhanced Search Capabilities", "speaker": "Devlin Duldulao", "channel": "Heapspace", "license": "CC BY"},
+  {"id": "transformers", "youtube_id": "TQQlZhbC5ps", "title": "Transformer Neural Networks - EXPLAINED! (Attention is all you need)", "speaker": null, "channel": "CodeEmporium", "license": "CC BY"},
+  {"id": "neural-networks", "youtube_id": "gqSuI9p089I", "title": "undergraduate machine learning 28: Neural networks", "speaker": "Nando de Freitas", "channel": "Nando de Freitas", "license": "CC BY"},
+  {"id": "overfitting", "youtube_id": "jMg4h1G0cyg", "title": "Overfitting and the bias-variance tradeoff (DS4DS 6.01)", "speaker": null, "channel": "Data Science for Dynamical Systems (DS4DS)", "license": "CC BY"}
+]

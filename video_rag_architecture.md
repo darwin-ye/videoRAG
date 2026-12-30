@@ -1,5 +1,7 @@
 # Video RAG System - Complete Architecture Document
 
+> This is the original plan from 2025. The current code differs. See README.md for what is built and measured.
+
 ## Project Overview
 
 A video content search system that allows users to upload videos, automatically transcribe audio to text using Deepgram, and perform natural language queries to find specific segments within the video. Similar to chatcut.io functionality.
