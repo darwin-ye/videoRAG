@@ -1,214 +1,190 @@
-"""Search service using Claude API for segment matching."""
+"""Transcript search with Claude.
 
-import json
+Approach A: Claude reads the full transcripts and picks the matching segments.
+Approach B: a vector search picks parts of the transcripts, and Claude reads
+only those.
+
+Both approaches use the same model, prompt, line format and output schema. The
+only difference is how much of the transcripts Claude sees.
+"""
+
 import logging
-from typing import List
+from dataclasses import dataclass
+from typing import Dict, List, Optional, Tuple
+
 from anthropic import Anthropic
+from pydantic import BaseModel
+
 from app.config import settings
-from app.models import Transcript, SearchSegment
+from app.models import LibrarySegment, SearchSegment, Transcript
+from app.services.vector_index import RetrievedChunk, VectorIndex
 
 logger = logging.getLogger(__name__)
 
+TimeRange = Tuple[float, float]
+
+
+class _ClaudeSegment(BaseModel):
+    video: str
+    start_time: float
+    end_time: float
+    text: str
+    relevance_score: float
+    reason: str
+
+
+class _ClaudeAnswer(BaseModel):
+    segments: List[_ClaudeSegment]
+
+
+@dataclass
+class LibraryResult:
+    """Search result with the measurements the evaluation needs."""
+    segments: List[LibrarySegment]
+    input_tokens: int
+    output_tokens: int
+    retrieved: Optional[List[RetrievedChunk]] = None
+
 
 class SearchService:
-    """Service for searching video segments using Claude API (Approach A)."""
+    """Search one transcript or a library of transcripts."""
 
-    def __init__(self):
-        """Initialize Anthropic client."""
-        if not settings.ANTHROPIC_API_KEY:
-            raise ValueError("ANTHROPIC_API_KEY is not set")
-        self.client = Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+    def __init__(self, client: Optional[Anthropic] = None):
+        if client is None:
+            if not settings.ANTHROPIC_API_KEY:
+                raise ValueError("ANTHROPIC_API_KEY is not set")
+            client = Anthropic(api_key=settings.ANTHROPIC_API_KEY)
+        self.client = client
 
     def search_segments(
-        self,
-        transcript: Transcript,
-        query: str,
-        max_results: int = 10
+        self, transcript: Transcript, query: str, max_results: int = 10
     ) -> List[SearchSegment]:
-        """
-        Search for relevant segments in transcript using Claude API.
+        """Approach A on a single video."""
+        result = self.search_full({"video": transcript}, query, max_results)
+        return [SearchSegment(**s.model_dump(exclude={"video_id"})) for s in result.segments]
 
-        Args:
-            transcript: Transcript object with words and timestamps
-            query: User's search query
-            max_results: Maximum number of results to return
+    def search_full(
+        self, transcripts: Dict[str, Transcript], query: str, max_results: int = 10
+    ) -> LibraryResult:
+        """Approach A: Claude reads every transcript in full."""
+        lines = {vid: transcript_lines(t) for vid, t in transcripts.items()}
+        return self._ask_claude(lines, query, max_results)
 
-        Returns:
-            List of SearchSegment objects
-
-        Raises:
-            Exception: If search fails
-        """
-        try:
-            logger.info(f"Searching for query: '{query}'")
-
-            # Format transcript with timestamps
-            formatted_transcript = self._format_transcript_for_prompt(transcript)
-
-            # Create prompt for Claude
-            prompt = self._create_search_prompt(formatted_transcript, query, max_results)
-
-            # Call Claude API
-            response = self.client.messages.create(
-                model=settings.CLAUDE_MODEL,
-                max_tokens=settings.CLAUDE_MAX_TOKENS,
-                messages=[
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ]
-            )
-
-            # Parse response
-            segments = self._parse_claude_response(response.content[0].text)
-
-            logger.info(f"Found {len(segments)} segments for query: '{query}'")
-            return segments
-
-        except Exception as e:
-            logger.error(f"Search error: {str(e)}")
-            raise Exception(f"Failed to search segments: {str(e)}")
-
-    def _format_transcript_for_prompt(self, transcript: Transcript) -> str:
-        """
-        Format transcript with timestamps for Claude prompt.
-
-        Args:
-            transcript: Transcript object
-
-        Returns:
-            Formatted transcript string
-        """
-        # Use utterances if available, otherwise chunk words into segments
-        if transcript.utterances:
-            formatted_lines = []
-            for utt in transcript.utterances:
-                formatted_lines.append(
-                    f"[{utt.start:.1f}s - {utt.end:.1f}s] {utt.text}"
-                )
-            return "\n".join(formatted_lines)
-        else:
-            # Fallback: create segments from words (group by ~10 second intervals)
-            formatted_lines = []
-            current_segment = {
-                "start": 0,
-                "end": 0,
-                "words": []
-            }
-
-            for word in transcript.words:
-                if current_segment["words"] and word.start - current_segment["start"] > 10:
-                    # Finish current segment
-                    text = " ".join(current_segment["words"])
-                    formatted_lines.append(
-                        f"[{current_segment['start']:.1f}s - {current_segment['end']:.1f}s] {text}"
-                    )
-                    # Start new segment
-                    current_segment = {
-                        "start": word.start,
-                        "end": word.end,
-                        "words": [word.word]
-                    }
-                else:
-                    if not current_segment["words"]:
-                        current_segment["start"] = word.start
-                    current_segment["end"] = word.end
-                    current_segment["words"].append(word.word)
-
-            # Add last segment
-            if current_segment["words"]:
-                text = " ".join(current_segment["words"])
-                formatted_lines.append(
-                    f"[{current_segment['start']:.1f}s - {current_segment['end']:.1f}s] {text}"
-                )
-
-            return "\n".join(formatted_lines)
-
-    def _create_search_prompt(
+    def search_vector(
         self,
-        formatted_transcript: str,
+        transcripts: Dict[str, Transcript],
+        index: VectorIndex,
         query: str,
-        max_results: int
-    ) -> str:
+        k: int,
+        max_results: int = 10,
+        context_seconds: float = 0,
+    ) -> LibraryResult:
         """
-        Create prompt for Claude API.
+        Approach B: Claude reads only the parts that vector search returns.
 
-        Args:
-            formatted_transcript: Transcript with timestamps
-            query: User's search query
-            max_results: Maximum number of results
-
-        Returns:
-            Formatted prompt string
+        context_seconds adds the transcript just before and after each part, so
+        that an explanation longer than one chunk is less likely to be cut.
         """
-        prompt = f"""You are a video segment retrieval assistant. Your task is to find all relevant segments in a video transcript that match the user's query.
+        chunks = index.search(query, k, list(transcripts))
+        if not chunks:
+            return LibraryResult([], 0, 0, chunks)
 
-<transcript>
-{formatted_transcript}
-</transcript>
+        ranges: Dict[str, List[TimeRange]] = {}
+        for chunk in chunks:
+            ranges.setdefault(chunk.video_id, []).append(
+                (chunk.start - context_seconds, chunk.end + context_seconds)
+            )
+        # Overlapping chunks are merged so that no line is sent twice. Going back
+        # to the transcript also gives Claude finer timestamps than a chunk has.
+        lines = {
+            vid: transcript_lines(transcripts[vid], merge_ranges(ranges[vid]))
+            for vid in sorted(ranges)
+        }
+        result = self._ask_claude(lines, query, max_results)
+        result.retrieved = chunks
+        return result
 
-User Query: "{query}"
+    def _ask_claude(
+        self, lines: Dict[str, List[str]], query: str, max_results: int
+    ) -> LibraryResult:
+        # Short labels cost fewer tokens than UUIDs and are easier to copy.
+        labels = {f"V{i}": vid for i, vid in enumerate(lines, start=1)}
+        context = "\n\n".join(
+            f'<transcript video="{label}">\n' + "\n".join(lines[vid]) + "\n</transcript>"
+            for label, vid in labels.items()
+        )
+        response = self.client.messages.parse(
+            model=settings.CLAUDE_MODEL,
+            max_tokens=settings.CLAUDE_MAX_TOKENS,
+            output_config={"effort": settings.CLAUDE_EFFORT},
+            messages=[{"role": "user", "content": build_prompt(context, query, max_results)}],
+            output_format=_ClaudeAnswer,
+        )
+        if response.stop_reason != "end_turn" or response.parsed_output is None:
+            raise RuntimeError(f"Claude returned no usable answer: {response.stop_reason}")
 
-Task: Find the most relevant segments that match the user's query. Return ONLY a valid JSON object (no markdown, no code blocks, no explanations).
+        segments = []
+        for seg in response.parsed_output.segments:
+            if seg.video not in labels or seg.end_time <= seg.start_time:
+                logger.warning("Dropped invalid segment: %s", seg)
+                continue
+            segments.append(LibrarySegment(
+                video_id=labels[seg.video], **seg.model_dump(exclude={"video"})
+            ))
+        segments.sort(key=lambda s: s.relevance_score, reverse=True)
+        return LibraryResult(
+            segments[:max_results], response.usage.input_tokens, response.usage.output_tokens
+        )
 
-Output Format (JSON only):
-{{
-  "segments": [
-    {{
-      "text": "relevant text snippet from transcript",
-      "start_time": 0.5,
-      "end_time": 3.8,
-      "relevance_score": 0.95,
-      "reason": "brief explanation of why this segment matches"
-    }}
-  ]
-}}
 
-Important Rules:
-- Only include segments with relevance_score > 0.7
-- Provide clear reasoning for each match
-- Sort by relevance_score descending
-- Return at most {max_results} segments
-- Relevance scores should be between 0.0 and 1.0
-- Use the exact start_time and end_time from the transcript
-- Return ONLY valid JSON, no additional text or formatting"""
+def merge_ranges(ranges: List[TimeRange]) -> List[TimeRange]:
+    """Merge overlapping or touching time ranges."""
+    merged: List[TimeRange] = []
+    for start, end in sorted(ranges):
+        if merged and start <= merged[-1][1]:
+            merged[-1] = (merged[-1][0], max(merged[-1][1], end))
+        else:
+            merged.append((start, end))
+    return merged
 
-        return prompt
 
-    def _parse_claude_response(self, response_text: str) -> List[SearchSegment]:
-        """
-        Parse Claude API response into SearchSegment objects.
+def transcript_lines(
+    transcript: Transcript, ranges: Optional[List[TimeRange]] = None
+) -> List[str]:
+    """Format a transcript as timestamped lines, optionally only inside ranges."""
+    if transcript.utterances:
+        spans = [(u.start, u.end, u.text) for u in transcript.utterances]
+    else:
+        spans = _group_words(transcript)
+    if ranges is not None:
+        spans = [
+            s for s in spans if any(s[0] < end and s[1] > start for start, end in ranges)
+        ]
+    return [f"[{start:.1f}s - {end:.1f}s] {text}" for start, end, text in spans]
 
-        Args:
-            response_text: Raw response from Claude
 
-        Returns:
-            List of SearchSegment objects
+def _group_words(transcript: Transcript, seconds: float = 10) -> List[Tuple[float, float, str]]:
+    """Group words into spans of about ten seconds."""
+    groups: List[list] = []
+    for word in transcript.words:
+        if groups and word.start - groups[-1][0].start <= seconds:
+            groups[-1].append(word)
+        else:
+            groups.append([word])
+    return [(g[0].start, g[-1].end, " ".join(w.word for w in g)) for g in groups]
 
-        Raises:
-            Exception: If parsing fails
-        """
-        try:
-            # Try to parse as JSON
-            data = json.loads(response_text.strip())
 
-            segments = []
-            for seg_data in data.get("segments", []):
-                segment = SearchSegment(
-                    text=seg_data.get("text", ""),
-                    start_time=float(seg_data.get("start_time", 0.0)),
-                    end_time=float(seg_data.get("end_time", 0.0)),
-                    relevance_score=float(seg_data.get("relevance_score", 0.0)),
-                    reason=seg_data.get("reason", "")
-                )
-                segments.append(segment)
+def build_prompt(context: str, query: str, max_results: int) -> str:
+    return f"""Find the segments of these video transcripts that answer the user's query. Each line starts with its time range in seconds.
 
-            return segments
+{context}
 
-        except json.JSONDecodeError as e:
-            logger.error(f"Failed to parse Claude response as JSON: {response_text}")
-            raise Exception(f"Invalid JSON response from Claude: {str(e)}")
-        except Exception as e:
-            logger.error(f"Error parsing Claude response: {str(e)}")
-            raise Exception(f"Failed to parse search results: {str(e)}")
+User query: "{query}"
+
+Rules:
+- Return at most {max_results} segments, most relevant first.
+- Return only segments with a relevance score above 0.7, on a scale from 0 to 1. If nothing matches, return an empty list.
+- video is the label of the transcript, for example "V1".
+- Take start_time and end_time from the transcript lines. Cover the whole answer, but no more than needed.
+- text is a short quote from the segment.
+- reason says briefly why the segment matches."""

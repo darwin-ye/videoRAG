@@ -1,0 +1,417 @@
+[
+ {
+  "id": "q01",
+  "answers": [
+   {
+    "video_id": "rag-fundamentals",
+    "start": 180.6,
+    "end": 191.5
+   },
+   {
+    "video_id": "rag-fundamentals",
+    "start": 1316.1,
+    "end": 1323.3
+   },
+   {
+    "video_id": "rag-optimization",
+    "start": 94.6,
+    "end": 108.2
+   },
+   {
+    "video_id": "rag-optimization",
+    "start": 687,
+    "end": 725.4
+   },
+   {
+    "video_id": "rag-production",
+    "start": 215.5,
+    "end": 242.9
+   },
+   {
+    "video_id": "vector-databases",
+    "start": 1176.1,
+    "end": 1205
+   },
+   {
+    "video_id": "vector-databases",
+    "start": 1258.8,
+    "end": 1275.4
+   }
+  ]
+ },
+ {
+  "id": "q02",
+  "answers": [
+   {
+    "video_id": "rag-fundamentals",
+    "start": 705.1,
+    "end": 722.7
+   }
+  ]
+ },
+ {
+  "id": "q03",
+  "answers": [
+   {
+    "video_id": "rag-fundamentals",
+    "start": 802.7,
+    "end": 844.8
+   }
+  ]
+ },
+ {
+  "id": "q04",
+  "answers": [
+   {
+    "video_id": "rag-fundamentals",
+    "start": 569.9,
+    "end": 592.2
+   },
+   {
+    "video_id": "rag-fundamentals",
+    "start": 597.4,
+    "end": 619.7
+   }
+  ]
+ },
+ {
+  "id": "q05",
+  "answers": [
+   {
+    "video_id": "rag-fundamentals",
+    "start": 1037.6,
+    "end": 1057.8
+   }
+  ]
+ },
+ {
+  "id": "q06",
+  "answers": [
+   {
+    "video_id": "rag-fundamentals",
+    "start": 1251.6,
+    "end": 1260.8
+   }
+  ]
+ },
+ {
+  "id": "q07",
+  "answers": [
+   {
+    "video_id": "rag-fundamentals",
+    "start": 1783.4,
+    "end": 1802.1
+   },
+   {
+    "video_id": "rag-fundamentals",
+    "start": 1802.9,
+    "end": 1834.2
+   }
+  ]
+ },
+ {
+  "id": "q08",
+  "answers": [
+   {
+    "video_id": "rag-optimization",
+    "start": 261.3,
+    "end": 280.9
+   }
+  ]
+ },
+ {
+  "id": "q09",
+  "answers": [
+   {
+    "video_id": "rag-optimization",
+    "start": 360.3,
+    "end": 393.2
+   }
+  ]
+ },
+ {
+  "id": "q10",
+  "answers": [
+   {
+    "video_id": "rag-optimization",
+    "start": 469.1,
+    "end": 499
+   }
+  ]
+ },
+ {
+  "id": "q11",
+  "answers": [
+   {
+    "video_id": "rag-optimization",
+    "start": 892.1,
+    "end": 940.6
+   }
+  ]
+ },
+ {
+  "id": "q12",
+  "answers": [
+   {
+    "video_id": "rag-optimization",
+    "start": 990.7,
+    "end": 1014.9
+   }
+  ]
+ },
+ {
+  "id": "q13",
+  "answers": [
+   {
+    "video_id": "rag-optimization",
+    "start": 1193.1,
+    "end": 1222.5
+   }
+  ]
+ },
+ {
+  "id": "q14",
+  "answers": [
+   {
+    "video_id": "rag-optimization",
+    "start": 763.7,
+    "end": 774.2
+   }
+  ]
+ },
+ {
+  "id": "q15",
+  "answers": [
+   {
+    "video_id": "rag-production",
+    "start": 943.1,
+    "end": 977.7
+   }
+  ]
+ },
+ {
+  "id": "q16",
+  "answers": [
+   {
+    "video_id": "rag-production",
+    "start": 1297.3,
+    "end": 1311.7
+   }
+  ]
+ },
+ {
+  "id": "q17",
+  "answers": [
+   {
+    "video_id": "rag-production",
+    "start": 1221.5,
+    "end": 1240.1
+   }
+  ]
+ },
+ {
+  "id": "q18",
+  "answers": [
+   {
+    "video_id": "rag-production",
+    "start": 757.9,
+    "end": 786.1
+   }
+  ]
+ },
+ {
+  "id": "q19",
+  "answers": [
+   {
+    "video_id": "rag-production",
+    "start": 1873.1,
+    "end": 1887.7
+   }
+  ]
+ },
+ {
+  "id": "q20",
+  "answers": [
+   {
+    "video_id": "vector-databases",
+    "start": 1063.4,
+    "end": 1115.8
+   }
+  ]
+ },
+ {
+  "id": "q21",
+  "answers": [
+   {
+    "video_id": "vector-databases",
+    "start": 293.7,
+    "end": 358.5
+   }
+  ]
+ },
+ {
+  "id": "q22",
+  "answers": [
+   {
+    "video_id": "vector-databases",
+    "start": 1606.5,
+    "end": 1641.2
+   }
+  ]
+ },
+ {
+  "id": "q23",
+  "answers": [
+   {
+    "video_id": "vector-databases",
+    "start": 609.5,
+    "end": 628.9
+   },
+   {
+    "video_id": "vector-databases",
+    "start": 1922.3,
+    "end": 1955.9
+   }
+  ]
+ },
+ {
+  "id": "q24",
+  "answers": [
+   {
+    "video_id": "transformers",
+    "start": 579.2,
+    "end": 596.8
+   }
+  ]
+ },
+ {
+  "id": "q25",
+  "answers": [
+   {
+    "video_id": "transformers",
+    "start": 138.9,
+    "end": 157.9
+   }
+  ]
+ },
+ {
+  "id": "q26",
+  "answers": [
+   {
+    "video_id": "transformers",
+    "start": 515.7,
+    "end": 534.6
+   }
+  ]
+ },
+ {
+  "id": "q27",
+  "answers": [
+   {
+    "video_id": "neural-networks",
+    "start": 890.1,
+    "end": 915
+   }
+  ]
+ },
+ {
+  "id": "q28",
+  "answers": [
+   {
+    "video_id": "neural-networks",
+    "start": 646.8,
+    "end": 672.7
+   }
+  ]
+ },
+ {
+  "id": "q29",
+  "answers": [
+   {
+    "video_id": "overfitting",
+    "start": 174,
+    "end": 230.8
+   },
+   {
+    "video_id": "overfitting",
+    "start": 378.9,
+    "end": 422.3
+   },
+   {
+    "video_id": "overfitting",
+    "start": 589.6,
+    "end": 614.2
+   }
+  ]
+ },
+ {
+  "id": "q30",
+  "answers": [
+   {
+    "video_id": "overfitting",
+    "start": 781.7,
+    "end": 804.5
+   }
+  ]
+ },
+ {
+  "id": "q31",
+  "answers": [
+   {
+    "video_id": "rag-fundamentals",
+    "start": 269.3,
+    "end": 285.7
+   },
+   {
+    "video_id": "rag-fundamentals",
+    "start": 1324.3,
+    "end": 1332.3
+   },
+   {
+    "video_id": "rag-optimization",
+    "start": 232,
+    "end": 260.4
+   },
+   {
+    "video_id": "rag-production",
+    "start": 196.2,
+    "end": 202.2
+   }
+  ]
+ },
+ {
+  "id": "q32",
+  "answers": [
+   {
+    "video_id": "rag-fundamentals",
+    "start": 1695.1,
+    "end": 1704.9
+   },
+   {
+    "video_id": "rag-production",
+    "start": 1697.4,
+    "end": 1718.4
+   }
+  ]
+ },
+ {
+  "id": "q33",
+  "answers": []
+ },
+ {
+  "id": "q34",
+  "answers": []
+ },
+ {
+  "id": "q35",
+  "answers": []
+ },
+ {
+  "id": "q36",
+  "answers": []
+ },
+ {
+  "id": "q37",
+  "answers": []
+ }
+]

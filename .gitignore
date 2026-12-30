@@ -41,6 +41,9 @@ env/
 # Uploads and data
 uploads/
 transcripts/
+vector_index/
+eval/media/
+eval/results/
 logs/
 *.mp4
 *.mp3

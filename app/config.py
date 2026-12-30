@@ -34,8 +34,18 @@ class Settings:
     DEEPGRAM_LANGUAGE: str = "en"
 
     # Claude settings
-    CLAUDE_MODEL: str = "claude-sonnet-4-20250514"
-    CLAUDE_MAX_TOKENS: int = 4000
+    CLAUDE_MODEL: str = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-6")
+    CLAUDE_EFFORT: str = "medium"
+    CLAUDE_MAX_TOKENS: int = 16000  # includes thinking tokens
+
+    # Vector search settings
+    INDEX_DIR: Path = Path(os.getenv("INDEX_DIR", "./vector_index"))
+    EMBEDDING_MODEL: str = "BAAI/bge-small-en-v1.5"
+    CHUNK_SECONDS: float = 45
+    CHUNK_OVERLAP_SECONDS: float = 15
+    RETRIEVAL_K: int = 20
+    # Extra transcript sent to Claude before and after each retrieved chunk.
+    CONTEXT_SECONDS: float = 0
 
     def __init__(self):
         """Ensure directories exist."""

@@ -1,0 +1,414 @@
+[
+  {
+    "id": "q01",
+    "question": "What do people often get wrong about the LLM's role in RAG retrieval?",
+    "answers": [
+      {
+        "video_id": "rag-fundamentals",
+        "start": 180.6,
+        "end": 191.5
+      }
+    ]
+  },
+  {
+    "id": "q02",
+    "question": "Why is exact nearest neighbour search a poor choice for a database with millions of vectors?",
+    "answers": [
+      {
+        "video_id": "rag-fundamentals",
+        "start": 698.5,
+        "end": 722.7
+      }
+    ]
+  },
+  {
+    "id": "q03",
+    "question": "How does product quantization avoid comparing the query with every stored vector?",
+    "answers": [
+      {
+        "video_id": "rag-fundamentals",
+        "start": 755.3,
+        "end": 844.8
+      }
+    ]
+  },
+  {
+    "id": "q04",
+    "question": "Show me an example where Euclidean distance and cosine similarity disagree about which vector is closest.",
+    "answers": [
+      {
+        "video_id": "rag-fundamentals",
+        "start": 555.1,
+        "end": 643.9
+      }
+    ]
+  },
+  {
+    "id": "q05",
+    "question": "What are the drawbacks of having the model shorten each retrieved chunk separately before answering?",
+    "answers": [
+      {
+        "video_id": "rag-fundamentals",
+        "start": 1037.6,
+        "end": 1057.8
+      }
+    ]
+  },
+  {
+    "id": "q06",
+    "question": "Which metric tells you whether an answer contains invented information?",
+    "answers": [
+      {
+        "video_id": "rag-fundamentals",
+        "start": 1251.6,
+        "end": 1265.1
+      }
+    ]
+  },
+  {
+    "id": "q07",
+    "question": "How can a RAG answer show which source each claim came from?",
+    "answers": [
+      {
+        "video_id": "rag-fundamentals",
+        "start": 1766.9,
+        "end": 1829.8
+      }
+    ]
+  },
+  {
+    "id": "q08",
+    "question": "What goes wrong when documents are split into very small pieces, such as single sentences?",
+    "answers": [
+      {
+        "video_id": "rag-optimization",
+        "start": 261.3,
+        "end": 280.9
+      }
+    ]
+  },
+  {
+    "id": "q09",
+    "question": "How much did splitting documents by topic improve question answering?",
+    "answers": [
+      {
+        "video_id": "rag-optimization",
+        "start": 373.0,
+        "end": 393.2
+      }
+    ]
+  },
+  {
+    "id": "q10",
+    "question": "What happens to tables when documents are cut into fixed-size windows?",
+    "answers": [
+      {
+        "video_id": "rag-optimization",
+        "start": 469.1,
+        "end": 492.5
+      }
+    ]
+  },
+  {
+    "id": "q11",
+    "question": "Why not ask subject matter experts to label all the training data for the embedding model?",
+    "answers": [
+      {
+        "video_id": "rag-optimization",
+        "start": 917.5,
+        "end": 934.4
+      }
+    ]
+  },
+  {
+    "id": "q12",
+    "question": "How can a language model generate training data for a retrieval model?",
+    "answers": [
+      {
+        "video_id": "rag-optimization",
+        "start": 1004.6,
+        "end": 1014.9
+      }
+    ]
+  },
+  {
+    "id": "q13",
+    "question": "What is wrong with always passing only the three best scoring chunks to the model?",
+    "answers": [
+      {
+        "video_id": "rag-optimization",
+        "start": 1198.7,
+        "end": 1222.5
+      }
+    ]
+  },
+  {
+    "id": "q14",
+    "question": "Which public benchmark can help me pick a pretrained embedding model?",
+    "answers": [
+      {
+        "video_id": "rag-optimization",
+        "start": 767.8,
+        "end": 779.3
+      }
+    ]
+  },
+  {
+    "id": "q15",
+    "question": "How does the comparison with a building explain keeping each customer's data separate?",
+    "answers": [
+      {
+        "video_id": "rag-production",
+        "start": 933.5,
+        "end": 1038.9
+      }
+    ]
+  },
+  {
+    "id": "q16",
+    "question": "What is it called when safety filters block too many harmless questions?",
+    "answers": [
+      {
+        "video_id": "rag-production",
+        "start": 1297.3,
+        "end": 1314.6
+      }
+    ]
+  },
+  {
+    "id": "q17",
+    "question": "How can I use several safety filters without making the app slow?",
+    "answers": [
+      {
+        "video_id": "rag-production",
+        "start": 1221.5,
+        "end": 1240.1
+      }
+    ]
+  },
+  {
+    "id": "q18",
+    "question": "How can an app respond faster to questions that many users ask?",
+    "answers": [
+      {
+        "video_id": "rag-production",
+        "start": 757.9,
+        "end": 786.1
+      }
+    ]
+  },
+  {
+    "id": "q19",
+    "question": "With only tens of thousands of documents, do I need a dedicated vector database?",
+    "answers": [
+      {
+        "video_id": "rag-production",
+        "start": 1869.1,
+        "end": 1891.2
+      }
+    ]
+  },
+  {
+    "id": "q20",
+    "question": "What travel mistake did a speaker make by trusting a chatbot?",
+    "answers": [
+      {
+        "video_id": "vector-databases",
+        "start": 1054.8,
+        "end": 1131.4
+      }
+    ]
+  },
+  {
+    "id": "q21",
+    "question": "What did the online pharmacy demo show about keyword search and semantic search?",
+    "answers": [
+      {
+        "video_id": "vector-databases",
+        "start": 283.2,
+        "end": 378.2
+      }
+    ]
+  },
+  {
+    "id": "q22",
+    "question": "What did the chatbot get wrong about why the UFC 294 main card fight was cancelled?",
+    "answers": [
+      {
+        "video_id": "vector-databases",
+        "start": 1602.9,
+        "end": 1641.2
+      }
+    ]
+  },
+  {
+    "id": "q23",
+    "question": "Can pictures and text be stored in the same vector database?",
+    "answers": [
+      {
+        "video_id": "vector-databases",
+        "start": 1906.5,
+        "end": 1954.7
+      },
+      {
+        "video_id": "vector-databases",
+        "start": 609.5,
+        "end": 630.4
+      }
+    ]
+  },
+  {
+    "id": "q24",
+    "question": "Why does the decoder hide the words that come later in the sentence?",
+    "answers": [
+      {
+        "video_id": "transformers",
+        "start": 575.9,
+        "end": 609.6
+      }
+    ]
+  },
+  {
+    "id": "q25",
+    "question": "Why do recurrent networks make poor use of GPUs?",
+    "answers": [
+      {
+        "video_id": "transformers",
+        "start": 138.9,
+        "end": 157.9
+      }
+    ]
+  },
+  {
+    "id": "q26",
+    "question": "Why does a transformer compute several attention vectors for each word?",
+    "answers": [
+      {
+        "video_id": "transformers",
+        "start": 511.1,
+        "end": 539.7
+      }
+    ]
+  },
+  {
+    "id": "q27",
+    "question": "Historically, how did the sigmoid become an activation function?",
+    "answers": [
+      {
+        "video_id": "neural-networks",
+        "start": 886.1,
+        "end": 915.0
+      }
+    ]
+  },
+  {
+    "id": "q28",
+    "question": "Why does logistic regression have only one minimum?",
+    "answers": [
+      {
+        "video_id": "neural-networks",
+        "start": 636.4,
+        "end": 672.7
+      }
+    ]
+  },
+  {
+    "id": "q29",
+    "question": "Why is zero training loss not proof that a model has learned?",
+    "answers": [
+      {
+        "video_id": "overfitting",
+        "start": 165.6,
+        "end": 230.8
+      },
+      {
+        "video_id": "overfitting",
+        "start": 378.9,
+        "end": 422.3
+      },
+      {
+        "video_id": "overfitting",
+        "start": 589.6,
+        "end": 614.2
+      }
+    ]
+  },
+  {
+    "id": "q30",
+    "question": "What does high variance mean if you train again on newly drawn samples?",
+    "answers": [
+      {
+        "video_id": "overfitting",
+        "start": 770.1,
+        "end": 800.1
+      }
+    ]
+  },
+  {
+    "id": "q31",
+    "question": "Why do documents need to be split into chunks for RAG?",
+    "answers": [
+      {
+        "video_id": "rag-fundamentals",
+        "start": 269.3,
+        "end": 285.7
+      },
+      {
+        "video_id": "rag-optimization",
+        "start": 232.7,
+        "end": 260.4
+      },
+      {
+        "video_id": "rag-fundamentals",
+        "start": 1324.3,
+        "end": 1332.3
+      },
+      {
+        "video_id": "rag-production",
+        "start": 196.2,
+        "end": 202.2
+      }
+    ]
+  },
+  {
+    "id": "q32",
+    "question": "Which Python library can measure the quality of a RAG system?",
+    "answers": [
+      {
+        "video_id": "rag-fundamentals",
+        "start": 1690.6,
+        "end": 1720.6
+      },
+      {
+        "video_id": "rag-production",
+        "start": 1706.3,
+        "end": 1716.9
+      }
+    ]
+  },
+  {
+    "id": "q33",
+    "question": "How does HNSW build its graph of neighbours?",
+    "answers": []
+  },
+  {
+    "id": "q34",
+    "question": "How does dropout reduce overfitting?",
+    "answers": []
+  },
+  {
+    "id": "q35",
+    "question": "How do you rerank retrieved chunks with a cross-encoder?",
+    "answers": []
+  },
+  {
+    "id": "q36",
+    "question": "How much does Pinecone cost per month?",
+    "answers": []
+  },
+  {
+    "id": "q37",
+    "question": "Which learning rate should be used to fine-tune an embedding model?",
+    "answers": []
+  }
+]

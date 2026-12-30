@@ -67,8 +67,8 @@ fi
 
 # Create conda environment
 echo ""
-echo "Creating conda environment 'videoRAG_env' with Python 3.11..."
-conda create -n videoRAG_env python=3.11 -y
+echo "Creating conda environment 'videoRAG_env' with Python 3.12..."
+conda create -n videoRAG_env python=3.12 -y
 
 # Activate environment and install dependencies
 echo ""
@@ -124,6 +124,6 @@ echo "2. Edit the .env file and add your API keys:"
 echo "   - Get Deepgram API key: https://console.deepgram.com/"
 echo "   - Get Anthropic API key: https://console.anthropic.com/"
 echo ""
-echo "3. Run the application (once implemented):"
+echo "3. Run the application:"
 echo "   uvicorn main:app --reload"
 echo ""

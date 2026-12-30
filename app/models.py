@@ -1,7 +1,7 @@
 """Data models for Video RAG application."""
 
 from typing import List, Optional
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 
 class VideoUploadResponse(BaseModel):
@@ -71,4 +71,22 @@ class QueryResponse(BaseModel):
     video_id: str
     query: str
     segments: List[SearchSegment]
+    total_matches: int
+
+
+class LibrarySegment(SearchSegment):
+    """A search result segment that says which video it is from."""
+    video_id: str
+
+
+class LibraryQueryRequest(BaseModel):
+    """Request model for a search across all indexed videos."""
+    query: str
+    max_results: int = Field(default=10, ge=1, le=50)
+
+
+class LibraryQueryResponse(BaseModel):
+    """Response model for a search across all indexed videos."""
+    query: str
+    segments: List[LibrarySegment]
     total_matches: int

@@ -100,7 +100,7 @@ class TranscriptionService:
             words = []
             for word_data in alternative.get("words", []):
                 word = TranscriptWord(
-                    word=word_data.get("word", ""),
+                    word=word_data.get("punctuated_word") or word_data.get("word", ""),
                     start=word_data.get("start", 0.0),
                     end=word_data.get("end", 0.0),
                     confidence=word_data.get("confidence", 0.0)

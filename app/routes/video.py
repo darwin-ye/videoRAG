@@ -2,13 +2,16 @@
 
 import uuid
 import logging
+from functools import lru_cache
 from pathlib import Path
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from app.config import settings
-from app.models import VideoUploadResponse, TranscribeRequest, TranscribeResponse, QueryRequest, QueryResponse
+from app.models import VideoUploadResponse, TranscribeRequest, TranscribeResponse, QueryRequest, QueryResponse, LibraryQueryRequest, LibraryQueryResponse
 from app.services.audio_extractor import AudioExtractor
 from app.services.transcription import TranscriptionService
 from app.services.search import SearchService
+from app.services.embeddings import LocalEmbedder
+from app.services.vector_index import VectorIndex
 
 logger = logging.getLogger(__name__)
 
@@ -18,6 +21,18 @@ router = APIRouter(prefix="/api", tags=["video"])
 audio_extractor = AudioExtractor()
 transcription_service = TranscriptionService()
 search_service = SearchService()
+
+
+@lru_cache(maxsize=1)
+def get_vector_index() -> VectorIndex:
+    """Load the embedding model and open the index on first use."""
+    return VectorIndex(
+        path=settings.INDEX_DIR,
+        embedder=LocalEmbedder(settings.EMBEDDING_MODEL),
+        model_name=settings.EMBEDDING_MODEL,
+        chunk_seconds=settings.CHUNK_SECONDS,
+        overlap_seconds=settings.CHUNK_OVERLAP_SECONDS,
+    )
 
 
 @router.post("/upload", response_model=VideoUploadResponse)
@@ -129,6 +144,13 @@ async def transcribe_video(request: TranscribeRequest):
         transcript_path = settings.TRANSCRIPT_DIR / f"{request.video_id}.json"
         transcription_service.save_transcript(transcript, transcript_path)
 
+        # Index for library search. Transcription costs money, so a failure here
+        # must not lose the result: the video can be indexed again later.
+        try:
+            get_vector_index().index_video(request.video_id, transcript)
+        except Exception:
+            logger.exception(f"Indexing failed for video: {request.video_id}")
+
         logger.info(f"Transcription completed for video: {request.video_id}")
 
         return TranscribeResponse(
@@ -192,3 +214,37 @@ async def query_segments(request: QueryRequest):
     except Exception as e:
         logger.error(f"Query error: {str(e)}")
         raise HTTPException(status_code=500, detail=f"Query failed: {str(e)}")
+
+
+@router.post("/index")
+def index_library():
+    """Index every saved transcript again. Returns the chunk count per video."""
+    index = get_vector_index()
+    return {
+        path.stem: index.index_video(path.stem, transcription_service.load_transcript(path))
+        for path in sorted(settings.TRANSCRIPT_DIR.glob("*.json"))
+    }
+
+
+@router.post("/search", response_model=LibraryQueryResponse)
+def search_library(request: LibraryQueryRequest):
+    """Search all transcribed videos: vector search first, then Claude."""
+    transcripts = {
+        path.stem: transcription_service.load_transcript(path)
+        for path in sorted(settings.TRANSCRIPT_DIR.glob("*.json"))
+    }
+    try:
+        result = search_service.search_vector(
+            transcripts,
+            get_vector_index(),
+            request.query,
+            k=settings.RETRIEVAL_K,
+            max_results=request.max_results,
+            context_seconds=settings.CONTEXT_SECONDS,
+        )
+    except Exception as e:
+        logger.exception("Library search failed")
+        raise HTTPException(status_code=500, detail=f"Search failed: {e}")
+    return LibraryQueryResponse(
+        query=request.query, segments=result.segments, total_matches=len(result.segments)
+    )

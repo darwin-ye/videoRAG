@@ -2,200 +2,54 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-## Project Overview
+## What this is
 
-Video RAG System - A video content search system that allows users to upload videos, automatically transcribe audio to text using Deepgram, and perform natural language queries to find specific segments within the video.
+A FastAPI app that finds the moments in videos that answer a question. Deepgram transcribes the audio with timestamps. Two search approaches exist side by side:
 
-## Core Architecture
+- **A, full transcript**: Claude reads the whole transcript. Baseline. Used by `POST /api/query` (one video) and by the web page.
+- **B, vector search**: a local embedding model and Chroma find the 20 closest chunks across all videos, then Claude picks the relevant segments. Used by `POST /api/search`. API only, the web page does not use it.
+- **C** is B plus the transcript just before and after each chunk (`CONTEXT_SECONDS`, 0 by default). Its effect on broad questions is untested.
 
-This project implements a RAG (Retrieval-Augmented Generation) system with two main implementation approaches:
+## Reading order
 
-### Approach A: Simple Version (Direct LLM Matching)
-- Best for videos < 30 minutes
-- Sends full transcript to Claude API for segment matching
-- Simpler implementation (~200 lines)
-- Query response: 3-8 seconds
-- No additional services required
+Follow one search from start to end:
 
-### Approach B: Advanced Version (Vector Search + LLM)
-- Best for videos > 30 minutes or production systems
-- Uses vector embeddings and similarity search
-- More complex implementation (~800-1000 lines)
-- Query response: 1-2 seconds
-- Requires embedding API and vector database
+1. `app/models.py`: `Transcript`, with words and utterances that carry times in seconds.
+2. `app/services/chunking.py`: 45 s windows that overlap by 15 s, so a new window starts every 30 s.
+3. `app/services/embeddings.py`: text to vector with `BAAI/bge-small-en-v1.5`. Queries get a prefix, passages do not.
+4. `app/services/vector_index.py`: stores vectors in a persistent Chroma collection and returns the k closest chunks by cosine similarity.
+5. `app/services/search.py`: `search_vector` (B) and `search_full` (A). Both end in `_ask_claude`, so they share the prompt, model and output schema.
+6. `app/routes/video.py`: the endpoints. `/api/transcribe` also indexes the video, `/api/index` rebuilds the index, `/api/search` runs B.
+7. `eval/metrics.py`, then `eval/run_eval.py`: scoring rules, then the comparison of A, B and C.
 
-## System Components
+`tests/` shows each part in isolation with a fake Claude client and a fake embedder.
 
-### 1. Video Processing Module
-- Extract audio from video files using FFmpeg
-- Convert to Deepgram-compatible formats (WAV/MP3/FLAC)
-- Store video and audio files (local or S3)
+## Commands
 
-### 2. Transcription Module (Deepgram)
-- Generate word-level timestamped transcripts
-- Deepgram model: `nova-2`
-- Critical features: word-level timestamps, punctuation, utterances
-- Transcript format includes confidence scores and speaker diarization
+Run from the repository root. These commands use a local `.venv` (not in git). With the conda environment from `setup.sh`, drop the `.venv/bin/` prefix.
 
-### 3. RAG Search Module
-**Approach A**: Direct Claude API calls with full transcript
-**Approach B**:
-- Chunk transcripts into 60-second segments
-- Generate embeddings (OpenAI text-embedding-3-small or similar)
-- Store in vector database (Pinecone/Weaviate/Qdrant/FAISS)
-- Perform vector search then refine with Claude
-
-### 4. LLM Integration (Claude API)
-- Model: `claude-sonnet-4-20250514`
-- Structured prompts requesting JSON output
-- Returns segments with: text, start_time, end_time, relevance_score, reason
-
-### 5. Frontend Display
-- React-based video player with timeline markers
-- Display search results with clickable timestamps
-- Jump-to-segment functionality
-
-## Technology Stack
-
-### Recommended Stack
-- **Frontend**: React 18+ with TypeScript, Tailwind CSS
-- **Video Player**: react-player or video.js
-- **Backend**: Express.js / Fastify / Serverless (Vercel/AWS Lambda)
-- **Transcription**: Deepgram API
-- **LLM**: Anthropic Claude API
-- **Embedding** (Approach B): OpenAI / Voyage AI / Cohere
-- **Vector DB** (Approach B): Pinecone / Weaviate / Qdrant / FAISS
-- **Storage**: AWS S3 / Cloudflare R2 / Local filesystem
-- **Database**: PostgreSQL / MongoDB / SQLite
-- **Audio Processing**: FFmpeg (fluent-ffmpeg wrapper)
-
-## API Endpoints
-
-### POST /api/upload
-Upload video file (multipart/form-data)
-Returns: video_id, filename, duration, size, status
-
-### POST /api/transcribe
-Trigger transcription for uploaded video
-Request: { video_id, language? }
-Returns: transcript_id, status, progress, transcript
-
-### POST /api/query
-Search for segments in video
-Request: { video_id, query, max_results? }
-Returns: segments array with text, timestamps, relevance scores
-
-## Development Strategy
-
-### Start with Approach A (MVP)
-1. Faster validation and prototyping
-2. Lower initial complexity
-3. Can migrate to Approach B later if needed
-
-### Chunking Strategy (Approach B)
-- Default chunk size: 60 seconds
-- Maintain word-level timestamp precision
-- Include context (before/after segments) for better matching
-
-### Prompt Engineering Guidelines
-- Use clear, structured prompts with XML tags
-- Request JSON output format explicitly
-- Include relevance_score threshold (> 0.7)
-- Sort results by relevance descending
-- Provide reasoning for each match
-
-## Data Structures
-
-### Transcript Format
-```json
-{
-  "video_id": "vid_abc123",
-  "duration": 3600.5,
-  "language": "en",
-  "transcript": {
-    "text": "full transcript text...",
-    "words": [
-      {
-        "word": "example",
-        "start": 0.5,
-        "end": 1.2,
-        "confidence": 0.98
-      }
-    ],
-    "utterances": [
-      {
-        "speaker": 0,
-        "start": 0.5,
-        "end": 10.2,
-        "text": "utterance text"
-      }
-    ]
-  }
-}
+```bash
+.venv/bin/python -m pytest -q                      # free, no keys needed
+.venv/bin/uvicorn main:app --reload                # web app on port 8000
+.venv/bin/python -m eval.run_eval                  # retrieval recall, free
+.venv/bin/python -m eval.run_eval --report FILE    # print the tables of a saved run, free
+.venv/bin/python -m eval.run_eval --estimate       # count tokens, free, needs a key
+.venv/bin/python -m eval.run_eval --claude         # COSTS MONEY: about $6.50 on Sonnet 5.6
+.venv/bin/python -m eval.ingest --yes              # COSTS MONEY: Deepgram
 ```
 
-### Search Response Format
-```json
-{
-  "video_id": "vid_abc123",
-  "query": "user query",
-  "segments": [
-    {
-      "text": "matched text",
-      "start_time": 0.5,
-      "end_time": 10.2,
-      "relevance_score": 0.95,
-      "reason": "explanation",
-      "speaker": 0
-    }
-  ]
-}
-```
+## Rules
 
-## Security & Validation
+- Ask before any command that costs money. Never print or commit the keys in `.env`.
+- The repository is public. Ask before pushing.
+- `eval/questions.json` is frozen. Do not change labels or tune settings to raise the scores. Report new results next to the old ones.
+- README numbers must come from a saved run in `eval/results/` (not in git) and state the sample size. The README also records who made and checked the labels. Keep that accurate.
+- Run only one process at a time that opens `eval/vector_index`. Each run rebuilds the index, and two at once make Chroma fail with "Error finding id". Threads inside one process are fine.
 
-- Store API keys in environment variables (DEEPGRAM_API_KEY, ANTHROPIC_API_KEY)
-- Validate video file types (MP4, MOV, AVI, etc.)
-- Limit file size (recommended: 500MB max)
-- Implement rate limiting for API endpoints
-- Configure CORS properly for frontend access
-- Validate JSON responses from LLM before parsing
+## Design choices and known limits
 
-## Performance Considerations
-
-- Cache transcripts to avoid re-transcription
-- Implement request queuing for concurrent uploads
-- Use streaming for long video processing
-- For Approach B: optimize chunk size and Top-K parameter
-- Monitor API costs (Deepgram + Claude + optional embedding)
-
-## Cost Estimates (1-hour video, 100 queries)
-
-**Approach A**: ~$1.50 (12K tokens per query to Claude)
-**Approach B**: ~$0.30 (preprocessing + small Claude queries)
-
-## Error Handling
-
-- Handle Deepgram API failures gracefully
-- Manage Claude API rate limits (retry with backoff)
-- Validate JSON responses and provide fallbacks
-- Handle malformed video files
-- Provide user-friendly error messages
-
-## Testing Recommendations
-
-- Unit tests for chunking, timestamp alignment, JSON parsing
-- Integration tests for full upload-to-search pipeline
-- Test with various video lengths and formats
-- Validate search accuracy with known query/segment pairs
-- Load testing for concurrent uploads
-
-## Future Enhancement Ideas
-
-- Multi-language support
-- Speaker identification and diarization
-- Automatic chapter generation
-- Video summarization
-- Clip export functionality
-- Integration with YouTube/Vimeo
-- Real-time transcription for live video
+- Chroma collection names include the model and chunk settings, so vectors from different settings never mix.
+- Overlapping chunks are merged and mapped back to transcript lines before Claude sees them. This avoids sending a line twice and gives finer timestamps than a chunk.
+- On 32 narrow questions A and B showed no accuracy difference, and B sent about 91% fewer input tokens. On four broad questions B did clearly worse, probably because long explanations are cut. See Evaluation in the README.
+- The embedding model is English only.
+- `video_rag_architecture.md` is the original plan. It does not describe the current code.
